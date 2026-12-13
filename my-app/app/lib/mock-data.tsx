@@ -8,7 +8,7 @@ export type Author = {
   role: string;
 };
 
-export type Category = "CSS" | "React" | "Testing" | "TypeScript" | "Performance" | "Career";
+export type Category = string;
 
 export type Post = {
   id: number;

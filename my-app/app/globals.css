@@ -164,6 +164,111 @@ select:focus-visible {
   line-height: 1.2;
 }
 
+.posts-page__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.posts-page__heading .posts-page__title {
+  margin: 0;
+}
+
+.create-post-status {
+  margin: 0 0 0.8rem;
+  color: #16794a;
+  font-size: 0.85rem;
+}
+
+.create-post-dialog {
+  width: min(36rem, calc(100% - 2rem));
+  max-height: min(90vh, 48rem);
+  margin: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1.25rem 3rem rgb(24 20 40 / 25%);
+}
+
+.create-post-dialog::backdrop {
+  background: rgb(41 38 58 / 45%);
+  backdrop-filter: blur(2px);
+}
+
+.create-post-dialog h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.035em;
+}
+
+.create-post-form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.create-post-form label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.create-post-form input,
+.create-post-form textarea,
+.create-post-form select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.create-post-form textarea {
+  resize: vertical;
+}
+
+.create-post-form__controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.create-post-dialog__error {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.85rem;
+}
+
+.create-post-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.create-post-dialog__actions button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.create-post-dialog__cancel {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.create-post-dialog__cancel:hover {
+  border-color: #d3c8eb;
+  background: #f5f3fa;
+}
+
 .listing-controls {
   display: grid;
   grid-template-columns: minmax(11.25rem, 1fr) auto auto;
@@ -712,6 +817,10 @@ select:focus-visible {
   .listing-controls {
     grid-template-columns: 1fr;
     gap: 0.55rem;
+  }
+
+  .create-post-form__controls {
+    grid-template-columns: 1fr;
   }
 
   .filter-controls {

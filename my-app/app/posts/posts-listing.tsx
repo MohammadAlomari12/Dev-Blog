@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import FilterBox from "../shared/filterbox";
 import SearchBar from "../shared/searchbar";
 import type { Author, Category, Post } from "../lib/mock-data";
@@ -45,6 +45,11 @@ export default function PostsListing() {
   const [result, setResult] = useState<PostsResponse | null>(null);
   const [loadedQuery, setLoadedQuery] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isSubmittingPost, setIsSubmittingPost] = useState(false);
+  const [createPostError, setCreatePostError] = useState<string | null>(null);
+  const [createPostStatus, setCreatePostStatus] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const createPostDialogRef = useRef<HTMLDialogElement>(null);
   const searchTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -103,7 +108,7 @@ export default function PostsListing() {
 
     void loadPosts();
     return () => controller.abort();
-  }, [queryString, router]);
+  }, [queryString, reloadKey, router]);
 
   function updateFilter(key: "category" | "authorId", value: string) {
     const nextParams = new URLSearchParams(queryString);
@@ -116,6 +121,65 @@ export default function PostsListing() {
 
     const query = nextParams.toString();
     router.replace(query ? `/posts?${query}` : "/posts", { scroll: false });
+  }
+  async function handleCreatePost(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setIsSubmittingPost(true);
+    setCreatePostError(null);
+    setCreatePostStatus(null);
+
+    const formData = new FormData(event.currentTarget);
+    const post = {
+      title: String(formData.get("title") ?? "").trim(),
+      body: String(formData.get("body") ?? "").trim(),
+      category: String(formData.get("category") ?? ""),
+      authorId: Number(formData.get("authorId")),
+    };
+
+    try {
+      const response = await fetch("/api/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(post),
+      });
+
+      if (!response.ok) {
+        const responseText = await response.text();
+        let errorMessage = `Could not create post (HTTP ${response.status}).`;
+
+        if (responseText) {
+          try {
+            const payload: { detail?: unknown; error?: unknown; message?: unknown } =
+              JSON.parse(responseText);
+            const detail = payload.detail ?? payload.error ?? payload.message;
+            if (typeof detail === "string") {
+              errorMessage = detail;
+            } else if (detail !== undefined) {
+              errorMessage = JSON.stringify(detail);
+            }
+          } catch {
+            errorMessage = responseText;
+          }
+        }
+
+        throw new Error(errorMessage);
+      }
+
+      setCreatePostStatus("Post created successfully.");
+      createPostDialogRef.current?.close();
+      if (queryString) {
+        router.replace("/posts", { scroll: false });
+      }
+      setReloadKey((key) => key + 1);
+    } catch (submitError) {
+      setCreatePostError(
+        submitError instanceof Error
+          ? submitError.message
+          : "Could not create post.",
+      );
+    } finally {
+      setIsSubmittingPost(false);
+    }
   }
 
   function handleSearchChange(value: string) {
@@ -167,7 +231,83 @@ export default function PostsListing() {
 
   return (
     <section className="posts-page" aria-busy={loadedQuery !== queryString}>
-      <h1 className="posts-page__title">Posts</h1>
+      <div className="posts-page__heading">
+        <h1 className="posts-page__title">Posts</h1>
+        <button
+          className="button-link"
+          type="button"
+          onClick={() => {
+            setCreatePostError(null);
+            setCreatePostStatus(null);
+            createPostDialogRef.current?.showModal();
+          }}
+        >
+          Create post
+        </button>
+      </div>
+      {createPostStatus && (
+        <p className="create-post-status" role="status">
+          {createPostStatus}
+        </p>
+      )}
+      <dialog
+        className="create-post-dialog"
+        ref={createPostDialogRef}
+        aria-labelledby="create-post-title"
+        onClose={() => setCreatePostError(null)}
+      >
+        <h2 id="create-post-title">Create a post</h2>
+        <form className="create-post-form" onSubmit={handleCreatePost}>
+          <label>
+            Title
+            <input name="title" required maxLength={200} />
+          </label>
+          <label>
+            Body
+            <textarea name="body" required rows={6} />
+          </label>
+          <div className="create-post-form__controls">
+            <label>
+              Category
+              <select name="category" required defaultValue={result.categories[0]}>
+                {result.categories.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Author
+              <select name="authorId" required defaultValue={result.authors[0]?.id}>
+                {result.authors.map((author) => (
+                  <option key={author.id} value={author.id}>
+                    {author.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {createPostError && (
+            <p className="create-post-dialog__error" role="alert">
+              {createPostError}
+            </p>
+          )}
+          <div className="create-post-dialog__actions">
+            <button
+              className="button-link create-post-dialog__cancel"
+              type="button"
+              disabled={isSubmittingPost}
+              onClick={() => createPostDialogRef.current?.close()}
+            >
+              Cancel
+            </button>
+            <button className="button-link" type="submit" disabled={isSubmittingPost}>
+              {isSubmittingPost ? "Submitting..." : "Submit post"}
+            </button>
+          </div>
+        </form>
+      </dialog>
       <div className="listing-controls">
         <SearchBar
           value={searchFromUrl}
