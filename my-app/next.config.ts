@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Cover images come from picsum.photos: allow that host for next/image.
   images: {
     remotePatterns: [
       {

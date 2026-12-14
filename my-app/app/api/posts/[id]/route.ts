@@ -1,6 +1,10 @@
 import {
-  normalizePost,
-} from "../../../lib/posts-api";
+  backendErrorResponse,
+  fetchBackend,
+  readBackendJson,
+  relayBackendError,
+} from "../../../lib/backend-api";
+import { normalizePost } from "../../../features/posts/services/posts-normalizers";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -14,55 +18,19 @@ export async function GET(_request: Request, { params }: RouteContext) {
     return Response.json({ error: "Post not found" }, { status: 404 });
   }
 
-  let upstreamResponse: Response;
   try {
-    upstreamResponse = await fetch(
-      `http://127.0.0.1:8000/posts/${encodeURIComponent(id)}`,
-      { cache: "no-store" },
+    const response = await fetchBackend(
+      `posts/${encodeURIComponent(id)}`,
     );
-  } catch {
-    return Response.json(
-      { error: "Could not connect to the posts API at http://127.0.0.1:8000." },
-      { status: 502 },
-    );
-  }
+    if (response.status === 404) {
+      return Response.json({ error: "Post not found" }, { status: 404 });
+    }
+    if (!response.ok) {
+      return relayBackendError(response);
+    }
 
-  if (upstreamResponse.status === 404) {
-    return Response.json({ error: "Post not found" }, { status: 404 });
-  }
-
-  if (!upstreamResponse.ok) {
-    const responseBody = await upstreamResponse.text();
-    return new Response(responseBody || null, {
-      status: upstreamResponse.status,
-      headers: {
-        "Content-Type":
-          upstreamResponse.headers.get("content-type") ?? "application/json",
-      },
-    });
-  }
-
-  let post: unknown;
-  try {
-    post = await upstreamResponse.json();
-  } catch {
-    return Response.json(
-      { error: "The posts API returned invalid JSON." },
-      { status: 502 },
-    );
-  }
-
-  try {
-    return Response.json(normalizePost(post));
-  } catch (loadError) {
-    return Response.json(
-      {
-        error:
-          loadError instanceof Error
-            ? loadError.message
-            : "The posts API returned invalid post data.",
-      },
-      { status: 502 },
-    );
+    return Response.json(normalizePost(await readBackendJson(response)));
+  } catch (error) {
+    return backendErrorResponse(error);
   }
 }

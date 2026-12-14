@@ -1,0 +1,39 @@
+.banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100vw;
+  margin: -1.25rem calc(50% - 50vw) 0;
+  padding: 2.3rem 1.25rem;
+  background: var(--about-gradient);
+  color: var(--white);
+}
+
+.bannerInner {
+  position: relative;
+  z-index: 1;
+  width: min(80rem, 100%);
+  margin-inline: auto;
+}
+
+.banner h1 {
+  max-width: 43.75rem;
+  margin: 0;
+  font-size: 1.75rem;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+}
+
+.bannerInner > p:last-child {
+  max-width: 35.625rem;
+  margin: 0.25rem 0 0;
+  color: var(--about-copy);
+  font-size: 0.84rem;
+}
+
+@media (max-width: 42.5rem) {
+  .banner {
+    margin-top: -1.35rem;
+    padding-block: 1.45rem 1.55rem;
+  }
+}
