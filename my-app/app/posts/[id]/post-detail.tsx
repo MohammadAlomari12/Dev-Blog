@@ -30,6 +30,9 @@ export default function PostDetails({ post }: { post: PostWithAuthor }) {
         <p className={styles.meta}>
           <AuthorAvatar author={post.author} />
           {post.author?.name ?? "Author unavailable"}
+          <span>
+            posts count: {post.author?.post_count ?? 0}
+          </span>
           <span aria-hidden="true"> · </span>
           <time dateTime={post.createdAt}>
             {new Date(post.createdAt).toLocaleDateString("en", {
