@@ -1,9 +1,9 @@
-from app.data.content_repository import ContentRepository
+from app.infrastructure.database.repositories.category_repository import CategoryRepository
 
 
 class CategoriesService:
-    def __init__(self, repository: ContentRepository) -> None:
+    def __init__(self, repository: CategoryRepository) -> None:
         self._repository = repository
 
     def list_categories(self) -> list[str]:
-        return self._repository.get_content().category_names
+        return [category.name for category in self._repository.get_all_categories()]

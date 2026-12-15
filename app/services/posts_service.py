@@ -1,32 +1,34 @@
-from datetime import datetime, timezone
-
-from app.data.content_repository import ContentRepository
 from app.exceptions import (
     AuthorNameMismatchError,
     PostNotFoundError,
     UnknownAuthorError,
     UnknownCategoryError,
 )
+from app.infrastructure.database.models import Post
+from app.infrastructure.database.repositories.author_repository import AuthorRepository
+from app.infrastructure.database.repositories.category_repository import (
+    CategoryRepository,
+)
+from app.infrastructure.database.repositories.post_repository import PostRepository
 from app.schemas import PostCreate, PostPage, PostRead
 
 
 class PostsService:
-    def __init__(self, repository: ContentRepository) -> None:
-        self._repository = repository
+    def __init__(
+        self,
+        post_repository: PostRepository,
+        author_repository: AuthorRepository,
+        category_repository: CategoryRepository,
+    ) -> None:
+        self._post_repository = post_repository
+        self._author_repository = author_repository
+        self._category_repository = category_repository
 
     def get_post(self, post_id: int) -> PostRead:
-        content = self._repository.get_content()
-        authors_by_id = {author.id: author for author in content.authors}
-        post = next(
-            (post for post in content.posts if post.id == post_id),
-            None,
-        )
+        post = self._post_repository.get_post_by_id(post_id)
         if post is None:
             raise PostNotFoundError
-        author = authors_by_id.get(post.author_id)
-        return post.model_copy(
-            update={"author_name": author.name if author is not None else None}
-        )
+        return self._to_read_model(post)
 
     def list_posts(
         self,
@@ -37,31 +39,30 @@ class PostsService:
         category: str | None = None,
         author_id: int | None = None,
     ) -> PostPage:
-        authors, posts, total = self._repository.get_posts_page(
-            offset=(page - 1) * page_size,
-            limit=page_size,
-            q=q,
-            category=category,
-            author_id=author_id,
-        )
-        authors_by_id = {author.id: author for author in authors}
-        if author_id is not None and author_id not in authors_by_id:
-            posts = []
-            total = 0
-        enriched_posts = [
-            post.model_copy(
-                update={
-                    "author_name": (
-                        authors_by_id[post.author_id].name
-                        if post.author_id in authors_by_id
-                        else None
-                    )
-                }
-            )
-            for post in posts
-        ]
+        posts = self._post_repository.get_all_posts()
+
+        if q is not None:
+            query = q.casefold()
+            posts = [
+                post
+                for post in posts
+                if query in post.title.casefold() or query in post.body.casefold()
+            ]
+        if category is not None:
+            posts = [
+                post
+                for post in posts
+                if any(item.name == category for item in post.categories)
+            ]
+        if author_id is not None:
+            posts = [post for post in posts if post.author_id == author_id]
+
+        total = len(posts)
+        start = (page - 1) * page_size
+        page_posts = posts[start : start + page_size]
+
         return PostPage(
-            posts=enriched_posts,
+            posts=[self._to_read_model(post) for post in page_posts],
             total=total,
             page=page,
             page_size=page_size,
@@ -69,19 +70,50 @@ class PostsService:
         )
 
     def create_post(self, post: PostCreate) -> PostRead:
-        content = self._repository.get_content()
-        if post.category not in content.category_names:
+        category = next(
+            (
+                item
+                for item in self._category_repository.get_all_categories()
+                if item.name == post.category
+            ),
+            None,
+        )
+        if category is None:
             raise UnknownCategoryError
 
-        authors_by_id = {author.id: author for author in content.authors}
-        author = authors_by_id.get(post.author_id)
+        author = next(
+            (
+                item
+                for item in self._author_repository.get_all_authors()
+                if item.id == post.author_id
+            ),
+            None,
+        )
         if author is None:
             raise UnknownAuthorError
         if post.author_name is not None and post.author_name != author.name:
             raise AuthorNameMismatchError
 
-        return self._repository.create_post(
-            post=post,
-            author=author,
-            created_at=datetime.now(timezone.utc),
+        created_post = self._post_repository.create_post(
+            title=post.title,
+            body=post.body,
+            author_id=post.author_id,
+            category=category,
+            cover_image=post.cover_image,
+        )
+        return self._to_read_model(created_post)
+
+    @staticmethod
+    def _to_read_model(post: Post) -> PostRead:
+        return PostRead.model_validate(
+            {
+                "id": post.id,
+                "title": post.title,
+                "body": post.body,
+                "category": post.categories[0].name,
+                "authorId": post.author_id,
+                "authorName": post.author.name,
+                "coverImage": post.cover_image,
+                "createdAt": post.created_at,
+            }
         )
