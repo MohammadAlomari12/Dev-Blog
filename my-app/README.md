@@ -34,10 +34,13 @@ browser. No backend URL or sample records are embedded in page components.
 ## Backend contract
 
 The frontend consumes the API's `posts` array and validates each post; authors
-and categories are loaded from their backend resources. Pagination totals and
-page counts are optional. If they are absent, the UI shows the current page and
-infers whether another page may exist from the number of records returned.
-The backend is responsible for returning no more than the requested page size.
+and categories are loaded from their backend resources. Creating a post sends
+the chosen Picsum cover image URL, or generates a random Picsum URL when none is
+provided. The backend should return that URL as `cover_image` or `coverImage`.
+Pagination totals and page counts are optional. If they are absent, the UI
+shows the current page and infers whether another page may exist from the number
+of records returned. The backend is responsible for returning no more than the
+requested page size.
 
 ## Frontend structure
 

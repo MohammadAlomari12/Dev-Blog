@@ -34,7 +34,13 @@ export async function fetchPosts(
 }
 
 export async function createPost(
-  post: { title: string; body: string; category: string; authorId: number },
+  post: {
+    title: string;
+    body: string;
+    category: string;
+    authorId: number;
+    coverImage?: string;
+  },
 ) {
   const response = await fetch("/api/posts", {
     method: "POST",

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   backendErrorResponse,
   fetchBackend,
@@ -9,6 +10,7 @@ import {
   normalizeCategories,
   normalizePost,
   normalizePostsPage,
+  isSupportedCoverImageUrl,
 } from "../../features/posts/services/posts-normalizers";
 import { normalizeAuthors } from "../../features/authors/services/author-normalizers";
 
@@ -122,6 +124,7 @@ export async function POST(request: Request) {
     }
 
     const authorId = post.authorId;
+    const rawCoverImage = post.coverImage ?? post.cover_image;
     if (
       typeof post.title !== "string" ||
       !post.title.trim() ||
@@ -139,6 +142,35 @@ export async function POST(request: Request) {
       );
     }
 
+    let coverImage: string;
+    if (rawCoverImage === undefined || rawCoverImage === null || rawCoverImage === "") {
+      coverImage = `https://picsum.photos/seed/${randomUUID()}/800/450`;
+    } else {
+      if (typeof rawCoverImage !== "string") {
+        return Response.json(
+          { error: "coverImage must be a valid https://picsum.photos URL." },
+          { status: 400 },
+        );
+      }
+
+      let coverImageUrl: URL;
+      try {
+        coverImageUrl = new URL(rawCoverImage);
+      } catch {
+        return Response.json(
+          { error: "coverImage must be a valid https://picsum.photos URL." },
+          { status: 400 },
+        );
+      }
+      if (!isSupportedCoverImageUrl(coverImageUrl)) {
+        return Response.json(
+          { error: "coverImage must be a valid https://picsum.photos URL." },
+          { status: 400 },
+        );
+      }
+      coverImage = coverImageUrl.href;
+    }
+
     const response = await fetchBackend("posts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -147,6 +179,7 @@ export async function POST(request: Request) {
         body: post.body,
         category: post.category,
         author_id: authorId,
+        cover_image: coverImage,
       }),
     });
     if (!response.ok) {

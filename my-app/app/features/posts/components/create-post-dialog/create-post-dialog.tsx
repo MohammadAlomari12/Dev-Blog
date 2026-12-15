@@ -43,6 +43,7 @@ export default function CreatePostDialog({
         body: String(formData.get("body") ?? "").trim(),
         category: String(formData.get("category") ?? ""),
         authorId,
+        coverImage: String(formData.get("coverImage") ?? "").trim(),
       });
       onStatusChange("Post created successfully.");
       dialogRef.current?.close();
@@ -86,6 +87,14 @@ export default function CreatePostDialog({
           <label>
             Body
             <textarea name="body" required rows={6} />
+          </label>
+          <label>
+            Cover image URL (optional)
+            <input
+              name="coverImage"
+              type="url"
+              placeholder="https://picsum.photos/seed/example/800/450"
+            />
           </label>
           <div className={styles.controls}>
             <label>

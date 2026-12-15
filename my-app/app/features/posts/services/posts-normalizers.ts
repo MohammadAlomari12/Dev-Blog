@@ -9,6 +9,10 @@ import type {
   PostsResponse,
 } from "../types";
 
+export function isSupportedCoverImageUrl(url: URL) {
+  return url.protocol === "https:" && url.hostname === "picsum.photos";
+}
+
 export function normalizeCategories(value: unknown): Category[] {
   if (
     !Array.isArray(value) ||
@@ -44,7 +48,7 @@ function normalizeCoverImage(value: unknown) {
     };
   }
 
-  if (url.protocol !== "https:" || url.hostname !== "picsum.photos") {
+  if (!isSupportedCoverImageUrl(url)) {
     return {
       url: null,
       error: "Cover image unavailable because the API returned an unsupported URL.",
