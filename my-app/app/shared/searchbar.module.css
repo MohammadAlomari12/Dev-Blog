@@ -1,0 +1,36 @@
+.control {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-inline: 0.65rem;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.control:focus-within {
+  outline: var(--focus-ring-soft);
+  border-color: var(--purple);
+}
+
+.icon {
+  width: 0.95rem;
+  flex: none;
+  stroke: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  background: transparent;
+}
+
+.input::placeholder {
+  color: var(--input-placeholder);
+}

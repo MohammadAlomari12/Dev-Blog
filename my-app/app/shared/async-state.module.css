@@ -1,0 +1,6 @@
+.status,
+.empty {
+  padding-block: 3rem;
+  color: var(--muted);
+  text-align: center;
+}

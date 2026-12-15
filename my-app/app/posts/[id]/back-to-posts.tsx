@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { MouseEvent } from "react";
+import styles from "./back-to-posts.module.css";
 
 export default function BackToPosts({ postId }: { postId: number }) {
   const router = useRouter();
@@ -19,7 +20,7 @@ export default function BackToPosts({ postId }: { postId: number }) {
   }
 
   return (
-    <Link className="back-link" href="/posts" onClick={handleClick}>
+    <Link className={styles.link} href="/posts" onClick={handleClick}>
       ← All posts
     </Link>
   );

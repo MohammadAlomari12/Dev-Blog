@@ -1,6 +1,9 @@
 "use client";
 
-import type { Author, Category } from "../lib/mock-data";
+import type { Author } from "../features/authors/types";
+import type { Category } from "../features/posts/types";
+import styles from "./filterbox.module.css";
+import visuallyHidden from "./visually-hidden.module.css";
 
 type FilterBoxProps = {
   authors: Author[];
@@ -20,9 +23,9 @@ export default function FilterBox({
   onCategoryChange,
 }: FilterBoxProps) {
   return (
-    <div className="filter-controls">
-      <label className="filter-control">
-        <span className="visually-hidden">Category</span>
+    <div className={styles.controls}>
+      <label className={styles.control}>
+        <span className={visuallyHidden.visuallyHidden}>Category</span>
         <select
           aria-label="Filter by category"
           value={selectedCategory}
@@ -37,8 +40,8 @@ export default function FilterBox({
         </select>
       </label>
 
-      <label className="filter-control">
-        <span className="visually-hidden">Author</span>
+      <label className={styles.control}>
+        <span className={visuallyHidden.visuallyHidden}>Author</span>
         <select
           aria-label="Filter by author"
           value={selectedAuthorId}

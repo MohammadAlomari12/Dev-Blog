@@ -1,0 +1,33 @@
+.avatar {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  color: var(--white);
+  font-size: 0.55rem;
+  font-weight: 750;
+}
+
+.purple {
+  background: var(--avatar-purple);
+}
+
+.blue {
+  background: var(--avatar-blue);
+}
+
+.orange {
+  background: var(--avatar-orange);
+}
+
+.green {
+  background: var(--avatar-green);
+}
+
+.large {
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 0.75rem;
+}

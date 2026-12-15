@@ -3,6 +3,10 @@ import Link from "next/link";
 import { Geist } from "next/font/google";
 import { Suspense } from "react";
 import SiteNav from "./shared/site-nav";
+import siteNavStyles from "./shared/site-nav.module.css";
+import NavigationLinks from "./shared/navigation-links";
+import { homeNavigationPath } from "./shared/navigation-config";
+import styles from "./layout.module.css";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -21,29 +25,33 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className={geistSans.variable}>
         <Suspense
           fallback={
-            <header className="site-header">
-              <div className="site-header__inner">
-                <Link className="site-brand" href="/posts">
-                  <span>dev<span className="site-brand__accent">blog</span></span>
+            <header className={siteNavStyles.header}>
+              <div className={siteNavStyles.headerInner}>
+                <Link className={siteNavStyles.brand} href={homeNavigationPath}>
+                  <span>
+                    dev<span className={siteNavStyles.brandAccent}>blog</span>
+                  </span>
                 </Link>
-                <nav className="site-nav" aria-label="Main navigation">
-                  <Link className="site-nav__link" href="/posts">Posts</Link>
-                  <Link className="site-nav__link" href="/about">About</Link>
-                </nav>
+                <NavigationLinks
+                  ariaLabel="Main navigation"
+                  className={siteNavStyles.navigation}
+                  linkClassName={siteNavStyles.navigationLink}
+                />
               </div>
             </header>
           }
         >
           <SiteNav />
         </Suspense>
-        <main className="site-main">{children}</main>
-        <footer className="site-footer">
-          <div className="site-footer__inner">
+        <main className={styles.main}>{children}</main>
+        <footer className={styles.footer}>
+          <div className={styles.footerInner}>
             <span>© 2026 devblog</span>
-            <nav className="site-footer__nav" aria-label="Footer navigation">
-              <Link href="/posts">Posts</Link>
-              <Link href="/about">About</Link>
-            </nav>
+            <NavigationLinks
+              ariaLabel="Footer navigation"
+              className={styles.footerNavigation}
+              linkClassName={styles.footerLink}
+            />
           </div>
         </footer>
       </body>

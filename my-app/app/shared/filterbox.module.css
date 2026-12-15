@@ -1,0 +1,42 @@
+.controls {
+  display: flex;
+  gap: 0.55rem;
+}
+
+.control {
+  display: block;
+}
+
+.control select {
+  width: 10.125rem;
+  min-height: 2.75rem;
+  padding: 0 1.7rem 0 0.65rem;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 0.78rem;
+}
+
+.control select:focus-visible {
+  outline: var(--focus-ring-soft);
+  border-color: var(--purple);
+}
+
+@media (max-width: 64rem) {
+  .control select {
+    width: 9.375rem;
+  }
+}
+
+@media (max-width: 42.5rem) {
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .control select {
+    width: 100%;
+    min-width: 0;
+  }
+}
