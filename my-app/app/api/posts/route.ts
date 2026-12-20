@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   backendErrorResponse,
   fetchBackend,
+  fetchAuthenticatedBackend,
   readBackendJson,
   relayBackendError,
 } from "../../lib/backend-api";
@@ -123,7 +124,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const authorId = post.authorId;
     const rawCoverImage = post.coverImage ?? post.cover_image;
     if (
       typeof post.title !== "string" ||
@@ -131,10 +131,7 @@ export async function POST(request: Request) {
       typeof post.body !== "string" ||
       !post.body.trim() ||
       typeof post.category !== "string" ||
-      !post.category.trim() ||
-      typeof authorId !== "number" ||
-      !Number.isSafeInteger(authorId) ||
-      authorId < 1
+      !post.category.trim()
     ) {
       return Response.json(
         { error: "Post fields are missing or invalid." },
@@ -171,17 +168,22 @@ export async function POST(request: Request) {
       coverImage = coverImageUrl.href;
     }
 
-    const response = await fetchBackend("posts", {
+    const response = await fetchAuthenticatedBackend("posts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         title: post.title,
         body: post.body,
         category: post.category,
-        author_id: authorId,
         cover_image: coverImage,
       }),
     });
+    if (!response) {
+      return Response.json(
+        { error: "Sign in with an approved author account to create posts." },
+        { status: 401 },
+      );
+    }
     if (!response.ok) {
       return relayBackendError(response);
     }

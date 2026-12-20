@@ -31,6 +31,17 @@ npm run build
 The API base URL is read only by Next.js server routes and is not exposed to the
 browser. No backend URL or sample records are embedded in page components.
 
+The application includes login, signup, and an author dashboard. Authentication,
+post creation permissions, and account moderation are handled by the backend;
+the frontend forwards the backend's HttpOnly access token cookie.
+
+## Docker
+
+Build the image from `my-app/` with `docker build -t dev-blog .`. The image
+listens on port 6001. Set `BACKEND_API_BASE_URL` when running the container to
+an address reachable from the container; the local `.env.local` file is not
+included in the image.
+
 ## Backend contract
 
 The frontend consumes the API's `posts` array and validates each post; authors
@@ -47,6 +58,7 @@ requested page size.
 - `app/features/posts/` contains post listing/detail components, URL-aware
   pagination and filter state, API services, and response normalization.
 - `app/features/authors/` contains author retrieval, validation, and team UI.
+- `app/features/auth/` contains authentication and account management services.
 - `app/api/` contains Next.js proxy routes; `app/lib/backend-api.ts` owns
   server-side backend URL configuration and transport.
 - `app/shared/` contains reusable navigation, pagination, controls, feedback

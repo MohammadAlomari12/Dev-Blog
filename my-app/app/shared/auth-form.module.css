@@ -1,0 +1,99 @@
+.card {
+  width: min(100%, 28rem);
+  margin: clamp(1.5rem, 7vh, 4.5rem) auto;
+  padding: clamp(1.4rem, 5vw, 2.25rem);
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--purple);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.6rem, 5vw, 2rem);
+  letter-spacing: -0.045em;
+}
+
+.description {
+  margin: 0.6rem 0 1.25rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.notice {
+  margin: 0 0 1.2rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line-hover);
+  border-radius: var(--radius-sm);
+  background: var(--purple-soft);
+  color: var(--muted-strong);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.45rem;
+  color: var(--ink);
+  font-size: var(--font-size-sm);
+  font-weight: 650;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line-hover);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.submit {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.switch {
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.success {
+  margin: 1.25rem 0;
+  color: var(--positive);
+  line-height: 1.55;
+}
+
+.switch a {
+  color: var(--purple-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.switch a:hover {
+  text-decoration: underline;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--font-size-sm);
+}

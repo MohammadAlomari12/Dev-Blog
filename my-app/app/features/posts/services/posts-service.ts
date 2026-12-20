@@ -38,7 +38,6 @@ export async function createPost(
     title: string;
     body: string;
     category: string;
-    authorId: number;
     coverImage?: string;
   },
 ) {
