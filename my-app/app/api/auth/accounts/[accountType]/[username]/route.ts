@@ -17,7 +17,7 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
 
   try {
     const response = await fetchAuthenticatedBackend(
-      `auth/accounts/${accountType}/${encodeURIComponent(username)}`,
+      `accounts/${accountType}/${encodeURIComponent(username)}`,
       { method: "DELETE" },
     );
     if (!response) {

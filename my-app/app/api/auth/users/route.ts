@@ -8,7 +8,7 @@ import { isRecord } from "../../../lib/type-guards";
 
 export async function GET() {
   try {
-    const response = await fetchAuthenticatedBackend("auth/users");
+    const response = await fetchAuthenticatedBackend("accounts/users");
     if (!response) {
       return Response.json(
         { error: "Sign in with an approved author account to manage users." },

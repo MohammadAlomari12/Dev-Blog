@@ -17,7 +17,7 @@ export async function POST(_request: Request, { params }: RouteContext) {
 
   try {
     const response = await fetchAuthenticatedBackend(
-      `auth/users/${encodeURIComponent(username)}/${action}`,
+      `accounts/user/${encodeURIComponent(username)}/${action}`,
       { method: "POST" },
     );
     if (!response) {

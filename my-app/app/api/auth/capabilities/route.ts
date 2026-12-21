@@ -26,29 +26,20 @@ export async function GET() {
     }
 
     const payload = await readBackendJson(capabilityResponse);
-    if (!isRecord(payload) || typeof payload.can_create_post !== "boolean") {
+    if (
+      !isRecord(payload) ||
+      typeof payload.can_create_post !== "boolean" ||
+      typeof payload.can_manage_users !== "boolean"
+    ) {
       throw new Error(
         "The backend returned an invalid auth capabilities response.",
       );
     }
 
-    const adminResponse = await fetchAuthenticatedBackend("auth/users");
-    if (!adminResponse || adminResponse.status === 401) {
-      return Response.json(noPermissions);
-    }
-    if (!adminResponse.ok && adminResponse.status !== 403) {
-      return relayBackendError(adminResponse);
-    }
-    if (adminResponse.body) {
-      void adminResponse.body.cancel().catch((error: unknown) => {
-        console.error("Could not close the admin permission response body.", error);
-      });
-    }
-
     return Response.json({
       authenticated: true,
       canCreatePost: payload.can_create_post,
-      canManageUsers: adminResponse.ok,
+      canManageUsers: payload.can_manage_users,
     });
   } catch (error) {
     return backendErrorResponse(error);
