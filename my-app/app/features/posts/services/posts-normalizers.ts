@@ -9,6 +9,10 @@ import type {
   PostsResponse,
 } from "../types";
 
+export function isSupportedCoverImageUrl(url: URL) {
+  return url.protocol === "https:" && url.hostname === "picsum.photos";
+}
+
 export function normalizeCategories(value: unknown): Category[] {
   if (
     !Array.isArray(value) ||
@@ -44,7 +48,7 @@ function normalizeCoverImage(value: unknown) {
     };
   }
 
-  if (url.protocol !== "https:" || url.hostname !== "picsum.photos") {
+  if (!isSupportedCoverImageUrl(url)) {
     return {
       url: null,
       error: "Cover image unavailable because the API returned an unsupported URL.",
@@ -66,6 +70,8 @@ export function normalizePost(
   const coverImage = value.coverImage ?? value.cover_image;
   const createdAt = value.createdAt ?? value.created_at;
   const authorName = value.authorName ?? value.author_name;
+  const authorCount =
+    value.authorCount ?? value.author_count ?? value.post_count;
   const coverImageError = value.coverImageError;
 
   if (
@@ -86,6 +92,10 @@ export function normalizePost(
     (authorName !== undefined &&
       authorName !== null &&
       typeof authorName !== "string") ||
+    (authorCount !== undefined &&
+      (typeof authorCount !== "number" ||
+        !Number.isSafeInteger(authorCount) ||
+        authorCount < 0)) ||
     (coverImageError !== undefined && typeof coverImageError !== "string")
   ) {
     throw new Error("Posts API returned a post with invalid fields.");
@@ -111,7 +121,12 @@ export function normalizePost(
     author:
       authors.find((author) => author.id === authorId) ??
       (typeof authorName === "string"
-        ? { id: authorId, name: authorName }
+        ? {
+            id: authorId,
+            name: authorName,
+            post_count:
+              typeof authorCount === "number" ? authorCount : 0,
+          }
         : null),
   };
 }

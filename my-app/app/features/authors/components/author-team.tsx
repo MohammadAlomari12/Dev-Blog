@@ -20,6 +20,10 @@ export default function AuthorTeam({ authors }: { authors: Author[] }) {
                 size="large"
               />
               <span>{author.name}</span>
+              <span>
+                {author.post_count}{" "}
+                {author.post_count === 1 ? "post" : "posts"}
+              </span>
             </div>
           ))}
         </div>

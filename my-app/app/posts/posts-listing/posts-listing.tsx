@@ -9,10 +9,15 @@ import PostsToolbar from "../../features/posts/components/posts-toolbar";
 import { usePostsListing } from "../../features/posts/hooks/use-posts-listing";
 import styles from "./posts-listing.module.css";
 import buttonStyles from "../../shared/button.module.css";
+import { useAuthCapabilities } from "../../features/auth/hooks/use-auth-capabilities";
 
 export default function PostsListing() {
   const listing = usePostsListing();
   const [createPostStatus, setCreatePostStatus] = useState<string | null>(null);
+  const { state: authState } = useAuthCapabilities();
+  const canCreatePost =
+    authState.status === "ready" &&
+    authState.capabilities.canCreatePost;
 
   if (listing.error) {
     return (
@@ -40,16 +45,22 @@ export default function PostsListing() {
     <section className={styles.page} aria-busy={listing.isBusy}>
       <div className={styles.heading}>
         <h1 className={styles.title}>Posts</h1>
-        <CreatePostDialog
-          authors={listing.result.authors}
-          categories={listing.result.categories}
-          onCreated={listing.reloadAfterCreate}
-          onStatusChange={setCreatePostStatus}
-        />
+        {canCreatePost && (
+          <CreatePostDialog
+            categories={listing.result.categories}
+            onCreated={listing.reloadAfterCreate}
+            onStatusChange={setCreatePostStatus}
+          />
+        )}
       </div>
       {createPostStatus && (
         <p className={styles.createdStatus} role="status">
           {createPostStatus}
+        </p>
+      )}
+      {authState.status === "error" && (
+        <p role="alert">
+          Could not verify author permissions. Post creation is unavailable.
         </p>
       )}
       <PostsToolbar

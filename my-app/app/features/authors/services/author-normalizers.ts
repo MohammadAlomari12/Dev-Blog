@@ -16,7 +16,10 @@ export function normalizeAuthors(value: unknown): Author[] {
       !entry.name.trim() ||
       (entry.role !== undefined &&
         entry.role !== null &&
-        typeof entry.role !== "string")
+        typeof entry.role !== "string") ||
+      typeof entry.post_count !== "number" ||
+      !Number.isSafeInteger(entry.post_count) ||
+      entry.post_count < 0
     ) {
       throw new Error("Authors API returned an author with invalid fields.");
     }
@@ -25,6 +28,7 @@ export function normalizeAuthors(value: unknown): Author[] {
       id: entry.id,
       name: entry.name,
       ...(typeof entry.role === "string" ? { role: entry.role } : {}),
+      post_count: entry.post_count,
     };
   });
 }

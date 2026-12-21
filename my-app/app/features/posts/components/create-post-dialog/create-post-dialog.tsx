@@ -1,19 +1,16 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import type { Author } from "../../../authors/types";
 import type { Category } from "../../types";
 import { createPost } from "../../services/posts-service";
 import styles from "./create-post-dialog.module.css";
 import buttonStyles from "../../../../shared/button.module.css";
 
 export default function CreatePostDialog({
-  authors,
   categories,
   onCreated,
   onStatusChange,
 }: {
-  authors: Author[];
   categories: Category[];
   onCreated: () => void;
   onStatusChange: (status: string | null) => void;
@@ -21,7 +18,7 @@ export default function CreatePostDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const canCreatePost = authors.length > 0 && categories.length > 0;
+  const canCreatePost = categories.length > 0;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,19 +27,12 @@ export default function CreatePostDialog({
     onStatusChange(null);
 
     const formData = new FormData(event.currentTarget);
-    const authorId = Number(formData.get("authorId"));
-    if (!Number.isSafeInteger(authorId) || authorId < 1) {
-      setError("Select an author before submitting.");
-      setIsSubmitting(false);
-      return;
-    }
-
     try {
       await createPost({
         title: String(formData.get("title") ?? "").trim(),
         body: String(formData.get("body") ?? "").trim(),
         category: String(formData.get("category") ?? ""),
-        authorId,
+        coverImage: String(formData.get("coverImage") ?? "").trim(),
       });
       onStatusChange("Post created successfully.");
       dialogRef.current?.close();
@@ -87,6 +77,14 @@ export default function CreatePostDialog({
             Body
             <textarea name="body" required rows={6} />
           </label>
+          <label>
+            Cover image URL (optional)
+            <input
+              name="coverImage"
+              type="url"
+              placeholder="https://picsum.photos/seed/example/800/450"
+            />
+          </label>
           <div className={styles.controls}>
             <label>
               Category
@@ -103,26 +101,10 @@ export default function CreatePostDialog({
                 ))}
               </select>
             </label>
-            <label>
-              Author
-              <select
-                name="authorId"
-                required
-                defaultValue={authors[0]?.id ?? ""}
-                disabled={!canCreatePost}
-              >
-                {authors.map((author) => (
-                  <option key={author.id} value={author.id}>
-                    {author.name}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
           {!canCreatePost && (
             <p role="alert">
-              A post cannot be created until the API returns authors and
-              categories.
+              A post cannot be created until the API returns categories.
             </p>
           )}
           {error && (
